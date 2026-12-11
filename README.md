@@ -1,36 +1,38 @@
 # G700 Mac
 
-Eigenständiger macOS-Editor für die gespeicherten Profile der Logitech G700 mit USB-Empfänger 046d:c531. Keine Bridge und keine Windows-Software erforderlich.
+A standalone macOS editor for the Logitech G700's onboard profiles, using the 046d:c531 USB receiver. Windows software is not required.
 
-## Benutzung
+## Usage
 
-1. `G700 Mac.app` öffnen und den G700-Empfänger direkt am Mac anschließen.
-2. Unter **System Settings → Privacy & Security → Input Monitoring** die App **G700 Mac** erlauben, danach die App neu öffnen.
-3. Falls Karabiner-Elements den Empfänger belegt: **Devices → USB Receiver (Keyboard) → Modify events** vorübergehend ausschalten. Nach dem Bearbeiten wieder einschalten. Andere Geräte bleiben unverändert.
-4. Maus bewegen und **Von Maus lesen** anklicken. Die vorhandenen aktivierten Profile werden gelesen und automatisch gesichert.
-5. Unter **Tasten** die 13 Zuordnungen bearbeiten: Maustasten 1–16, Tastenkombinationen, F1–F24, Mediensteuerung, DPI- und Profilwechsel. **Unverändert** erhält auch vorhandene Makros und unbekannte Zuordnungen. Neue Ablaufmakros werden nicht erstellt.
-6. Unter **DPI** die fünf Stufen bearbeiten. X/Y erlauben getrennte Empfindlichkeit; gleiche Werte wirken gleichmäßig. Zweimal 0 deaktiviert eine Stufe. Die bestehende Startstufe muss aktiv bleiben. Hardwarewerte werden auf die nächste unterstützte Auflösung gerundet.
-7. **Auf Maus speichern** schreibt ausschließlich das ausgewählte Profil und prüft danach die gesamten 512 Bytes inklusive CRC. Währenddessen Empfänger nicht abziehen und Maus wach halten.
+1. Open `G700 Mac.app` and connect the G700 receiver directly to your Mac.
+2. Enable **G700 Mac** in **System Settings → Privacy & Security → Input Monitoring**, then reopen the app.
+3. If Karabiner-Elements has exclusive access to the receiver, temporarily turn off **Devices → USB Receiver (Keyboard) → Modify events**. Turn it back on after editing. Other devices are unaffected.
+4. Move the mouse and click **Read from Mouse**. Existing enabled profiles are read and backed up automatically.
+5. In **Buttons**, edit the 13 assignments: mouse buttons 1–16, keyboard shortcuts, F1–F24, media controls, DPI switching, and profile switching. **Keep Existing** preserves existing macros and unsupported assignments. Creating new action-sequence macros is not supported.
+6. In **DPI**, edit the five stages. X and Y control sensitivity separately; use equal values for equal sensitivity in both directions. Set both values to 0 to disable a stage. The existing default stage must remain enabled. Values are rounded to the nearest supported resolution.
+7. **Save to Mouse** writes only the selected profile, then verifies all 512 bytes and the CRC. Keep the receiver connected and the mouse awake until it finishes.
 
-Zum Wechseln der DPI an der Maus einer Taste **DPI wechseln**, **DPI erhöhen** oder **DPI verringern** zuweisen. Die Belegung bleibt gespeichert; diese App muss danach nicht laufen. Tastennamen entsprechen USB-Tastenpositionen; die aktive macOS-Tastaturbelegung bestimmt das Zeichen.
+To switch DPI using a mouse button, assign **Cycle DPI**, **Increase DPI**, or **Decrease DPI**. Settings remain stored on the mouse; this app does not need to stay open. Key names refer to USB key positions; the active macOS keyboard layout determines the character.
 
-## Sicherung und Wiederherstellung
+## Backup and recovery
 
-Die Schaltfläche **Sicherungen** öffnet `~/Library/Application Support/G700 Mac/Backups`. Vor jedem Schreiben entsteht eine weitere geprüfte Sicherung. **Backup laden…** lädt eine Sicherung zunächst zur Prüfung in den Editor; erst **Auf Maus speichern** übernimmt sie.
+**Backups** opens `~/Library/Application Support/G700 Mac/Backups`. A new verified backup is created before each write. **Load Backup…** first opens a backup in the editor for review; click **Save to Mouse** to apply it.
 
-Bei unterbrochenem Speichern wird das vorherige Profil automatisch wiederhergestellt. Falls das fehlschlägt, erlaubt **File → Backup direkt wiederherstellen…** die Wiederherstellung auch ohne erfolgreiches Einlesen. Dafür die passende zuvor erstellte JSON-Sicherung auswählen.
+If saving is interrupted, the app attempts to restore the previous profile automatically. If this fails, **File → Restore Backup Directly…** can restore a profile even when reading the mouse is unsuccessful. Select the appropriate JSON backup created earlier.
 
-Bestehende aktivierte Profile werden unterstützt; Profile werden nicht neu angelegt oder gelöscht. Nichtnull-Profiloffsets werden abgelehnt. Das Profilverzeichnis, Firmware, Metadaten und bestehende DPI-LED-Muster werden nicht umgeschrieben.
+Existing enabled profiles are supported. The app does not create or delete profiles. Nonzero profile offsets are rejected. The profile directory, firmware, metadata, and existing DPI LED patterns are preserved.
 
-## Bauen und prüfen
+Existing backup files remain compatible with the English version.
+
+## Build and test
 
 ```sh
 zsh build.sh
 zsh test.sh
 ```
 
-Benötigt macOS 13 oder neuer und Xcode Command Line Tools. Keine Drittanbieter-Abhängigkeiten. Die gebaute App ist lokal ad hoc signiert; nach einem Neubau muss der bestehende Eintrag in Input Monitoring gegebenenfalls entfernt und die aktuelle App erneut hinzugefügt werden.
+Requires macOS 13 or later and Xcode Command Line Tools. No third-party dependencies. The built app is signed locally with an ad hoc signature. After rebuilding, you may need to remove the previous Input Monitoring entry and add the current app again.
 
-Offline geprüft: DPI-Codierung, unveränderte Profilbytes, Tastenzuordnungen, Sicherungen, Schreibprüfung, Rücknahme nach simulierter Übertragungsunterbrechung, Schutz vor zwischenzeitlich geänderten Profilen und Wiederherstellung eines beschädigten Profils. Der neue Editor hat noch keine Hardwareänderungen vorgenommen; ein Hardwaretest mit seinem eigenen macOS-Freigabeeintrag steht aus.
+Offline tests cover DPI encoding, preservation of unrelated profile bytes, button assignments, backups, write verification, rollback after a simulated transfer interruption, rejection of stale profiles, and recovery of a damaged profile. Hardware verification with this editor's own macOS permission entry is still pending; the editor has not yet changed any hardware settings during development.
 
-Protokollreferenzen: [libratbag G700-Empfänger und DPI-Kalibrierung](https://github.com/libratbag/libratbag/blob/master/data/devices/logitech-g700-wireless.device), [HID++-Profilformat](https://github.com/libratbag/libratbag/blob/master/src/hidpp10.c). Die Swift-Implementierung verwendet die bereits lokal geprüfte HID++-Kommunikation.
+Protocol references: [libratbag G700 receiver and DPI calibration](https://github.com/libratbag/libratbag/blob/master/data/devices/logitech-g700-wireless.device), [HID++ profile format](https://github.com/libratbag/libratbag/blob/master/src/hidpp10.c). The Swift implementation uses HID++ communication previously verified locally.
